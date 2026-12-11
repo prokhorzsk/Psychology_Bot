@@ -1,5 +1,19 @@
-config.py
-yookassa_payment.py
-materials/main_guide.pdf
+# Secrets
+.env
 
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Runtime data
 *.json
+*.log
+*.csv
+*.db
+
+# Paid materials are not part of the public repository
+materials/*.pdf
+
+.DS_Store
