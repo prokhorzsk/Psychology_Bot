@@ -9,7 +9,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 import openai
 from aiogram import F
 from aiogram.filters import Filter
-from config import BOT_TOKEN, OPENAI_API_KEY
+from config import BOT_TOKEN, OPENAI_API_KEY, RECEIPT_EMAIL
 from prompt_processor import PromptProcessor
 from user_memory import UserMemory
 from user_memory_extended import UserMemoryExtended
@@ -385,13 +385,13 @@ def is_paid(user_id: int) -> bool:
 async def handle_pay_1m(callback: types.CallbackQuery):
     await callback.answer()
     user_id = callback.from_user.id
-    email = "psychologist@example.com" 
+    email = RECEIPT_EMAIL 
     bot_username = "@IAmCalm_Bot"
 
     payment = await create_payment(
         amount=1990,
         description="Подписка на 1 месяц",
-        email="psychologist@example.com",
+        email=RECEIPT_EMAIL,
         bot_username="@IAmCalm_Bot",
         user_id=user_id
     )
@@ -409,7 +409,7 @@ async def handle_pay_1m(callback: types.CallbackQuery):
 async def handle_pay_3m(callback: types.CallbackQuery):
     await callback.answer()
     user_id = callback.from_user.id
-    email = "psychologist@example.com"
+    email = RECEIPT_EMAIL
     bot_username = "@IAmCalm_Bot"
     user_id=user_id
 
@@ -1116,9 +1116,13 @@ async def handle_main_pdf(callback: types.CallbackQuery):
     
     user_memory.add_message_to_history(user_id, "user", "main_pdf")
     
-    # Отправляем PDF файл
+    # Send the PDF guide (kept out of the repository, see README)
     from aiogram.types import FSInputFile
-    pdf_file = FSInputFile("materials/main_guide.pdf")
+    pdf_path = os.getenv("MAIN_GUIDE_PDF", "materials/main_guide.pdf")
+    if not os.path.exists(pdf_path):
+        await callback.message.answer("Методичка пока недоступна.")
+        return
+    pdf_file = FSInputFile(pdf_path)
     await callback.message.answer_document(
         document=pdf_file,
         caption=f"<b>📘 Методичка \"Там, где становится тише\"</b>\n\n{name}, вот твоя методичка! Изучай и применяй техники на практике 💛",
