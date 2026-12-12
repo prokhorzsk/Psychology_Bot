@@ -57,6 +57,14 @@ python bot.py
 
 Tables are created automatically on start. Payment buttons work only when YooKassa credentials are set. The PDF guide for subscribers is not included in the repository — put your own file at `materials/main_guide.pdf` (or set `MAIN_GUIDE_PDF`).
 
+## Security
+
+- **Anti-flood middleware** (`throttling.py`): per-user rate limit for messages and buttons and a 3,000-character cap on texts sent to the LLM — protects the OpenAI budget from spam and scripted abuse
+- **Paid access** is enforced by a server-side `PaidOnly` filter; payments are created and verified through the YooKassa API, not trusted from the client
+- **Secrets** (bot token, OpenAI and YooKassa keys, DB URL) come only from environment variables; `.env` is excluded from git and from the Docker image
+- **Parameterized SQL** via SQLAlchemy ORM
+- Tests: `pytest tests/`
+
 ## Configuration
 
 | Variable | Description |
