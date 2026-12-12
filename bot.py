@@ -66,6 +66,10 @@ async def wait_for_db():
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
+# Anti-flood: limits requests per user and the length of texts sent to the LLM
+from throttling import setup_throttling
+setup_throttling(dp, limit=6, window=20, max_text_length=3000)
+
 openai.api_key = OPENAI_API_KEY
 prompt_processor = PromptProcessor(OPENAI_API_KEY)
 
